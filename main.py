@@ -16,14 +16,15 @@ class Game:
         self.player_balls = pygame.sprite.Group()
         self.player_balls.add(PlayerBall(640, 480, 2000, PlayerBall.get_random_color()))  # 创建一个玩家球体，初始位置在屏幕中心，质量为 200
 
-
+        """创建食物球体"""
         self.foodballs = pygame.sprite.Group()
         for _ in range(100):
             x = random.randint(20, 1200)
             y = random.randint(20, 900)
             mass = random.randint(10, 100)
             self.foodballs.add(FoodBall(x, y, mass))
-
+        
+        """创建炸弹球体"""
         self.boomballs = pygame.sprite.Group()
         for _ in range(20):
             x = random.randint(20, 1200)
@@ -40,7 +41,6 @@ class Game:
             """移动玩家球体"""
             for player_ball in self.player_balls:
                 player_ball.move()
-            
             
             for player_ball, foodballs in pygame.sprite.groupcollide(self.player_balls, self.foodballs, False, False, collided=PlayerBall.collide_food).items():
                 for foodball in foodballs:
@@ -68,8 +68,6 @@ class Game:
                         player_ball1.intergrate(player_ball2)  # 融合两个玩家球体，增加质量
                         flag_intergrate_dict.append(player_ball2)  # 标记已经融合过的玩家球体
                         player_ball2.kill()  # 从玩家球体组中移除被融合的玩家球体
-                        
-                        
 
             """填充背景颜色"""
             self.screen.fill("purple")
@@ -92,7 +90,6 @@ class Game:
             self.clock.tick(60)
 
         pygame.quit()
-
 
 def main():
     game = Game()
