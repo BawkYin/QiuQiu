@@ -1,15 +1,15 @@
 import pygame
 from classes import BoomBall, FoodBall, PlayerBall
 import random
-
+from settings import SCREEN_WIDTH, SCREEN_HEIGHT, GAME_TITLE, GAME_TICK_RATE
 
 class Game:
     def __init__(self) -> None:
         random.seed(42)  # 设置随机种子以获得可重复的结果
         pygame.init()  # 初始化 Pygame
 
-        self.screen = pygame.display.set_mode((1280, 960))  # 创建一个窗口，大小为 1280x960
-        pygame.display.set_caption("Ball Game")  # 设置窗口标题
+        self.screen = pygame.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT))  # 创建一个窗口，大小为 1280x960
+        pygame.display.set_caption(GAME_TITLE)  # 设置窗口标题
         self.clock = pygame.time.Clock()  # 创建一个时钟对象，用于控制游戏帧率
         self.running = True  # 游戏主循环标志
 
@@ -19,16 +19,16 @@ class Game:
         """创建食物球体"""
         self.foodballs = pygame.sprite.Group()
         for _ in range(100):
-            x = random.randint(20, 1200)
-            y = random.randint(20, 900)
+            x = random.randint(20, SCREEN_WIDTH - 20)
+            y = random.randint(20, SCREEN_HEIGHT - 20)
             mass = random.randint(10, 100)
             self.foodballs.add(FoodBall(x, y, mass))
         
         """创建炸弹球体"""
         self.boomballs = pygame.sprite.Group()
         for _ in range(20):
-            x = random.randint(20, 1200)
-            y = random.randint(20, 900)
+            x = random.randint(20, SCREEN_WIDTH - 20)
+            y = random.randint(20, SCREEN_HEIGHT - 20)
             self.boomballs.add(BoomBall(x, y))
     def run(self):
         while self.running:
@@ -46,7 +46,7 @@ class Game:
                 for foodball in foodballs:
                     player_ball.eat(foodball)
                     foodball.kill()  # 从食物球体组中移除被吃掉的食物球体
-                    self.foodballs.add(FoodBall(random.randint(20, 1200), random.randint(20, 900), random.randint(10, 500)))  # 添加一个新的食物球体
+                    self.foodballs.add(FoodBall(random.randint(20, SCREEN_WIDTH - 20), random.randint(20, SCREEN_HEIGHT - 20), random.randint(10, 500)))  # 添加一个新的食物球体
             
             for player_ball, boomballs in pygame.sprite.groupcollide(self.player_balls, self.boomballs, False, False, collided=PlayerBall.collide_boom).items():
                 pieces_balls = []
@@ -87,7 +87,7 @@ class Game:
 
             
 
-            self.clock.tick(60)
+            self.clock.tick(GAME_TICK_RATE)
 
         pygame.quit()
 

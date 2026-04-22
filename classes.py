@@ -1,7 +1,7 @@
 import math
 import random
 import pygame
-
+from settings import SCREEN_WIDTH, SCREEN_HEIGHT, GAME_TICK_RATE
 
 class BaseBall(pygame.sprite.WeakSprite):
     def __init__(self, x, y, mass, color):
@@ -23,14 +23,14 @@ class BaseBall(pygame.sprite.WeakSprite):
     
     @x.setter
     def x(self, value: float):
-        self._x = max(0, min(1280, value))  # 限制 x 坐标在 0 到 1280 之间
+        self._x = max(0, min(SCREEN_WIDTH - 1, value))  # 限制 x 坐标在 0 到 1279 之间
     
     @property
     def y(self) -> float:
         return self._y
     @y.setter
     def y(self, value: float):
-        self._y = max(0, min(960, value))  # 限制 y 坐标在 0 到 960 之间
+        self._y = max(0, min(SCREEN_HEIGHT - 1, value))  # 限制 y 坐标在 0 到 959 之间
 
     @property
     def radius(self) -> float:
@@ -51,6 +51,7 @@ class BaseBall(pygame.sprite.WeakSprite):
 class PlayerBall(BaseBall):
     def __init__(self, x, y, mass, color):
         super().__init__(x, y, mass, color)
+        self.energy = GAME_TICK_RATE / 10 * 100  # 初始能量，单位为每秒消耗的能量
 
     @property
     def    base_speed(self) -> float:
@@ -71,10 +72,20 @@ class PlayerBall(BaseBall):
         dy = mouse_y - self.y
         distance = (dx ** 2 + dy ** 2) ** 0.5
 
-        if distance > self.radius / 2:  # 只有当鼠标位置与球体中心的距离大于球体半径的一半时才移动
+        if distance <= self.radius / 2:  # 只有当鼠标位置与球体中心的距离大于球体半径的一半时才移动
+            return
+        
+        speed = self.speed
+        if pygame.mouse.get_pressed()[0]:
+            if self.energy > 0:
+                speed *= 3 # 鼠标左键按下时速度增加 200%
+                self.energy -= 10  # 消耗能量
+        else:
+            self.energy = min(self.energy + 1, GAME_TICK_RATE * 100)  # 鼠标左键未按下时恢复能量
+            
 
-            self.x += (self.speed * dx / distance)
-            self.y += (self.speed * dy / distance)
+        self.x += (speed * dx / distance)
+        self.y += (speed * dy / distance)
 
     @staticmethod
     def get_random_color() -> tuple:
@@ -108,7 +119,13 @@ class PlayerBall(BaseBall):
         """与另一个玩家球体融合，增加质量"""
         self.mass += other.mass
     
+    def draw(self, screen):
+        pygame.draw.circle(screen, self.color, (self.x, self.y),  self.radius)
         
+        pygame.draw.rect(screen, (255, 255, 255), (self.x - self.radius, self.y + self.radius / 2, self.radius * 2, self.radius / 4))  # 绘制能量条背景
+        energy_width = self.radius * 2 * (self.energy / (GAME_TICK_RATE / 10 * 100))
+        pygame.draw.rect(screen, (0, 255, 0), (self.x - self.radius, self.y + self.radius / 2, energy_width, self.radius / 4))  # 绘制能量条
+
     @staticmethod
     def collide(player_ball1: PlayerBall, player_ball2: PlayerBall) -> bool:
         """判断两个玩家球体是否碰撞"""
